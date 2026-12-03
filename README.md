@@ -39,3 +39,12 @@ Exit code: 0 if all formulas hold, 1 if one fails, 2 on errors.
 Unit tests for each marking case, a regression test for a flaw in the literal pseudo-code of case 6,
 differential tests against naive fixed-point computations on 400 random automata, and
 property tests on the traffic light and mutual exclusion models.
+## B machines as automata
+
+The B subset interpreter converts a machine into an automaton and checks CTL properties on it
+(invariant, deadlock freedom, liveness):
+
+    java -cp target/classes io.github.fvt.cli.BMain b-method/specs/MutexSimple.mch
+    java -cp target/classes io.github.fvt.cli.BMain b-method/specs/MutexSimple.mch "AG (p1_trying -> AF p1_critical)"
+
+Propositions: var_value (for example p1_critical), inv_violated, deadlock. See docs/theory/b-to-automaton.md.
