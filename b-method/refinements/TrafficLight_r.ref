@@ -1,0 +1,22 @@
+REFINEMENT
+    TrafficLight_r
+REFINES
+    TrafficLight
+VARIABLES
+    n
+INVARIANT
+    n : 0..2 &
+    (n = 0 <=> light = red) &
+    (n = 1 <=> light = green) &
+    (n = 2 <=> light = yellow)
+INITIALISATION
+    n := 0
+OPERATIONS
+    next =
+        IF n = 2 THEN n := 0 ELSE n := n + 1 END;
+    cc <-- getLight =
+        IF n = 0 THEN cc := red
+        ELSIF n = 1 THEN cc := green
+        ELSE cc := yellow
+        END
+END
