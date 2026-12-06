@@ -1,4 +1,8 @@
+
+
+
 # Formal Verification Toolkit
+
 
 Java 17 / Maven toolkit for formal methods.
 
@@ -6,6 +10,11 @@ Java 17 / Maven toolkit for formal methods.
 - CTL parser and command-line interface
 - B-method specifications and refinement (`b-method`)
 - Unit, differential, property, and CLI tests
+
+
+> 📄 **Project Presentation & Summary:** [presentataion.pdf](presentataion.pdf)
+
+
 
 ## Why model checking?
 
