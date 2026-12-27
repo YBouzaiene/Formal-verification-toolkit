@@ -1,20 +1,18 @@
-
-
-
 # Formal Verification Toolkit
 
+A CTL model checker in Java that uses the marking algorithm, with a formula parser, a command line and exploration of B machines as automata.
 
-Java 17 / Maven toolkit for formal methods.
+[![CI](https://github.com/YBouzaiene/Formal-verification-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/YBouzaiene/Formal-verification-toolkit/actions/workflows/ci.yml)
+[![Java 17](https://img.shields.io/badge/java-17-orange.svg)](pom.xml)
+
+**[Slides (PDF)](presentataion.pdf)**
+
+## Key features
 
 - CTL model checking by marking: the six course cases plus derived operators
 - CTL parser and command-line interface
-- B-method specifications and refinement (`b-method`)
-- Unit, differential, property, and CLI tests
-
-
-> 📄 **Project Presentation & Summary:** [presentataion.pdf](presentataion.pdf)
-
-
+- B machines explored into automata and checked with the same engine
+- Unit, differential, property and command-line tests
 
 ## Why model checking?
 
@@ -26,7 +24,7 @@ Instead of testing selected inputs, it explores the model and verifies propertie
 - Every request eventually receives a response.
 - A traffic light can always eventually become green.
 
-If a property fails, the model checker can produce a counterexample: a concrete execution showing why the property is violated.
+A failing property has a counterexample, an execution showing why it is violated. This toolkit reports `TRUE` or `FALSE` together with the states that satisfy the formula; it does not yet build counterexample traces.
 
 Model checking was developed by Edmund M. Clarke, E. Allen Emerson, and Joseph Sifakis. They received the **2007 ACM A.M. Turing Award** for developing model checking into an effective verification technology.
 
@@ -48,8 +46,7 @@ flowchart TD
     F --> G{Initial state satisfies formula?}
     G -- Yes --> H[Property holds]
     G -- No --> I[Property fails]
-    I --> J[Counterexample]
-```
+    ```
 
 Example: for the formula:
 
@@ -65,12 +62,16 @@ flowchart LR
     B --> C[AG AF green]
     C --> D{Initial state marked?}
     D -- Yes --> E[Model satisfies formula]
-    D -- No --> F[Counterexample]
+    D -- No --> F[Property fails]
 ```
 
-## Build and test
+## Install, build and test
+
+Requires JDK 17 and Maven.
 
 ```bash
+git clone https://github.com/YBouzaiene/Formal-verification-toolkit.git
+cd Formal-verification-toolkit
 mvn -B verify
 ```
 
@@ -93,6 +94,8 @@ target/pit-reports
 ```
 
 ## Command line
+
+After the build:
 
 ```bash
 java -cp target/classes io.github.fvt.cli.Main traffic "AG AF green" "EF yellow"
@@ -153,9 +156,9 @@ flowchart LR
 
 Let:
 
-\[
-A = \{Q, E, T, q_0, l\}
-\]
+$$
+A = \lbrace Q, E, T, q_0, l \rbrace
+$$
 
 where:
 
@@ -174,9 +177,9 @@ The marking of `q.phi` uses the markings of its subformulas and the states reach
 
 When marking for `phi` is complete:
 
-\[
-A \models phi
-\]
+$$
+A \models \phi
+$$
 
 if the initial state `q0` is marked with `phi`.
 
@@ -386,9 +389,9 @@ flowchart TD
     J --> C
 ```
 
-`q.nb` is initialized to the number of outgoing transitions of `q`. A predecessor can be marked only after all of its successors have been processed.
+`q.nb` starts as the number of outgoing transitions of `q`, so a predecessor is marked only after all of its successors have been processed.
 
-**Note:** the original literal pseudo-code for Case 6 contains a flaw: it uses outgoing transitions when computing `q.nb`, although the backward traversal requires counting incoming transitions for each predecessor. The toolkit includes a regression test for this issue.
+**Note:** applied literally, this pseudo-code can process a state satisfying `psi2` twice (it is queued at the start and again when its counter reaches 0), which decrements the counters of its predecessors twice. The toolkit keeps a set of queued states to prevent this and has a regression test for it.
 
 ## Derived operators
 
@@ -454,7 +457,7 @@ Liveness:
 AG (t1 -> AF c1)
 ```
 
-Meaning: whenever process 1 tries to enter its critical section, it eventually does.
+Meaning: whenever process 1 tries to enter its critical section, it eventually does. On the built-in `mutex` model this property is **false**: the model has no fairness constraint, so process 2 can enter again and again. The mutual exclusion property holds.
 
 ## Real-world use
 
@@ -466,7 +469,7 @@ For a mutual-exclusion protocol, checking:
 AG !(c1 & c2)
 ```
 
-can detect a sequence of actions where both processes enter their critical sections. The counterexample makes the error concrete and easier to fix.
+can detect a sequence of actions where both processes enter their critical sections. A counterexample would make such an error concrete and easier to fix.
 
 ```mermaid
 flowchart LR
@@ -474,7 +477,7 @@ flowchart LR
     B --> C[Run model checker]
     C --> D{Property holds?}
     D -- Yes --> E[Verified]
-    D -- No --> F[Counterexample]
+    D -- No --> F[Property fails]
     F --> G[Fix model or design]
     G --> A
 ```
